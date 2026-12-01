@@ -1,0 +1,42 @@
+# CDT batch update amenity and service locations
+# Params: 
+	administrative area type (e.g. Neighborhood, Ward...)
+	amenity/service type
+
+# Notes: re-designed to update only target admin area type (neighbourhoods and wards) for efficiency
+
+PREFIX cacensus: <http://ontology.eil.utoronto.ca/tove/cacensus#>
+PREFIX cot: <http://ontology.eil.utoronto.ca/Toronto/Toronto#>
+PREFIX cdt: <http://ontology.eil.utoronto.ca/CDT/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX hp: <http://ontology.eil.utoronto.ca/HPCDM/>
+PREFIX loc: <https://standards.iso.org/iso-iec/5087/-1/ed-1/en/ontology/SpatialLoc/>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX tor: <http://ontology.eil.utoronto.ca/Toronto/Toronto#>
+
+INSERT {
+    ?xsite cdt:locatedInAdministrativeArea ?area.
+}
+WHERE {
+    ?area a cacensus:CensusTract;
+    	loc:hasLocation ?aloc.
+
+    # Provide your list of specific amenity types/classes here
+    VALUES ?amenityType {
+        cdt:CulturalAmenity
+        cdt:EducationAndChildcareAmenity
+        cdt:HealthAmenity
+        cdt:ParkService
+        
+#        cdt:PublicTransitService
+#        cdt:RecreationalAmenity
+#        cdt:RetailAndServicesAmenity
+#        cdt:SpiritualAmenity
+    }
+
+    ?x a ?amenityType;
+        hp:providedFromSite ?xsite.
+    ?xsite loc:hasLocation ?ploc .
+    ?ploc geo:sfWithin ?aloc.
+}

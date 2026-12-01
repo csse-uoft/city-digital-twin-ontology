@@ -1,0 +1,19 @@
+PREFIX cdt: <http://ontology.eil.utoronto.ca/CDT/>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX loc: <https://standards.iso.org/iso-iec/5087/-1/ed-1/en/ontology/SpatialLoc/>
+PREFIX tor: <http://ontology.eil.utoronto.ca/Toronto/Toronto#>
+PREFIX hp: <http://ontology.eil.utoronto.ca/HPCDM/>
+PREFIX bdg:  <https://standards.iso.org/iso-iec/5087/-2/ed-1/en/ontology/Building/>
+
+INSERT {
+?b cdt:locatedInAdministrativeArea ?n.
+}
+WHERE {
+    ?n a tor:Neighborhood;	#or other admin area type
+    	loc:hasLocation ?nloc.
+    ?b a bdg:Building;
+   # 	bdg:use ?use;   #optional: filter to add assertion only for certain types of buildings
+    	loc:hasLocation ?bloc.
+    
+?bloc geo:sfWithin ?nloc.
+}
