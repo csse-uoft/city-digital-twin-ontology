@@ -1,0 +1,59 @@
+PREFIX i72: <http://ontology.eil.utoronto.ca/ISO21972/iso21972#> 
+PREFIX uom: <http://www.opengis.net/def/uom/OGC/1.0/> 
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/> 
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> 
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#> 
+PREFIX config: <http://ontology.eil.utoronto.ca/CDT_Config/> 
+PREFIX cdt: <http://ontology.eil.utoronto.ca/CDT/> 
+PREFIX geo: <http://www.opengis.net/ont/geosparql#> 
+PREFIX loc: <https://standards.iso.org/iso-iec/5087/-1/ed-1/en/ontology/SpatialLoc/> 
+PREFIX tor: <http://ontology.eil.utoronto.ca/Toronto/Toronto#> 
+PREFIX hp: <http://ontology.eil.utoronto.ca/HPCDM/> 
+PREFIX bdg:  <https://standards.iso.org/iso-iec/5087/-2/ed-1/en/ontology/Building/> 
+PREFIX city5087: <https://standards.iso.org/iso-iec/5087/-2/ed-1/en/ontology/City/> 
+# city-wide walkability calculation
+# params:
+# {area-type} instantiated as tor:Ward - this parameter identifies the administrative area type to implement the update for
+# {class} instantiated as cdt:CommunalAmenity here - the amenity/service class for which the score is to be calculated
+# notes:
+# # {class} could be defined as a variable, however it is currently more efficient to run the query update on a per-class basis
+
+INSERT { 
+?area cdt:hasWalkabilityScore _:score. 		#score for the admin area
+_:score rdf:type cdt:WalkabiltyScore; 
+	cdt:walkabilityForClass cdt:CommunalAmenity;	#score for communal amenities 
+	i72:hasDenominator [rdf:type cdt:CountResidentialBuilding; 
+		i72:hasValue	[i72:hasNumericalValue ?btotal]]; 
+	i72:hasNumerator	[i72:hasValue	[i72:hasNumericalValue ?bcount]]; 
+	i72:hasValue	[i72:hasNumericalValue ?walkscore]. 
+} 
+
+WHERE { 
+select (COUNT (DISTINCT ?b) AS ?bcount) ?btotal ((?bcount/?btotal) AS ?walkscore) WHERE { 
+    #for all amenity classes included in the dashboard config 
+    #?class rdfs:subClassOf ?ccDimension. 
+    #tor:toronto config:hasDashboardConfig [config:includesCompleteCommunitiesDimension ?ccDimension]. 
+    {
+        SELECT (COUNT (DISTINCT ?b) AS ?btotal) ?area #total buildings in the area 
+        WHERE 
+        {    
+            ?area rdf:type tor:Ward #for all Wards
+            ?b a bdg:Building; 
+            cdt:locatedInAdministrativeArea ?area;		#buildings in {area} 
+                            bdg:use [rdf:type cdt:ResidentialBuildingUse]; 
+        loc:hasLocation [geo:asWKT ?bwkt]. 
+        } 
+    } 
+    ?b a bdg:Building; 
+    	cdt:locatedInAdministrativeArea ?area;		#buildings in the area
+    	bdg:use [rdf:type cdt:ResidentialBuildingUse];    
+    	loc:hasLocation [geo:asWKT ?bwkt]. 
+
+    FILTER EXISTS { 
+    ?x a cdt:CommunalAmenity;	#score for communal amenities 
+    hp:providedFromSite [ loc:hasLocation ?xloc ]. 
+        ?xloc geo:asWKT ?xwkt. 
+       FILTER(geof:distance(?bwkt, ?xwkt, uom:metre) <= 400) 
+    } 
+} GROUP BY ?btotal 
+} 
