@@ -1,0 +1,57 @@
+Toronto Police Crime RDF - Validation
+=====================================
+
+Source
+------
+CSV: Neighbourhood_Crime_Rates.csv
+Rows: 140
+Unique HoodIDs: 140
+Historical HoodID range: 1-140
+Years: 2014-2021
+Crime categories: 8
+
+Generated indicators
+--------------------
+Count indicators:          8960
+Rate indicators:           8960
+Total indicator instances: 17920
+Indicators with location:  17920
+Indicators with time:      17920
+Indicators with value:     17920
+
+Measures
+--------
+Measure instances:         17920
+Measures with number:      17920
+
+Missing source values
+---------------------
+Missing count values:      0
+Missing rate values:       0
+
+Spot check
+----------
+Neighbourhood: Scarborough Village (HoodID 139)
+Metric: Assault 2016
+CSV count: 191
+RDF count: 191
+CSV rate:  1108.146
+RDF rate:  1108.146
+
+Neighbourhood URI pattern
+-------------------------
+Template: neighborhood{id}
+Example HoodID 139:
+http://ontology.eil.utoronto.ca/Toronto/Toronto#neighborhood139
+
+Important compatibility note
+----------------------------
+The crime-class URI stems other than the documented legacy spelling
+'AssualtCrime' are centralized in CRIME_TYPES so they can be updated
+easily if Anderson's original crime ontology/TTL is later recovered.
+
+Total RDF triples: 152644
+
+RESULT
+------
+All source-schema and generated-graph validation checks passed.
